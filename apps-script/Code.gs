@@ -30,6 +30,7 @@ function doGet(e) { return handle_((e && e.parameter) || {}); }
 function handle_(req) {
   try {
     if (!ACCESS_KEY || ACCESS_KEY.indexOf('PUT-') === 0 || req.key !== ACCESS_KEY) return out_({ ok: false, error: 'Wrong or missing access key.' });
+    if (req.action === 'prevLeft') return out_(prevLeft_(req.year));
     if (req.action === 'read') {
       const parts = Array.isArray(req.parts) ? req.parts : null;   // optional: only these sheets (the dashboard asks for the dealers only)
       return withContext_(req.year, function (ctx) {
@@ -286,6 +287,23 @@ function write_(ctx, changes, only) {
     r.setValue(c.v === undefined ? '' : c.v);
   });
   return null;
+}
+
+/* ---------- last year's LEFT (for the carry-over check) ----------
+   Read-only and cheap: one cell (AA2) per dealer from the year before the one asked for.
+   Remembered for 2 hours, so most app opens don't touch last year's sheets at all. */
+function prevLeft_(year) {
+  const c0 = context_(year, false), i = c0.years.indexOf(c0.year), prev = i > 0 ? c0.years[i - 1] : '';
+  if (!prev) return { ok: true, prev: null, left: {} };
+  const cache = CacheService.getScriptCache(), ck = 'dd_left_' + prev;
+  const hit = cache.get(ck); if (hit) return { ok: true, prev: prev, left: JSON.parse(hit) };
+  const cp = context_(prev, false), left = {};
+  Object.keys(DEALER_KEYWORDS).forEach(function (k) {
+    if (!cp.sheets[k]) return;
+    try { left[k] = Number(SpreadsheetApp.openById(cp.sheets[k].id).getSheets()[0].getRange('AA2').getValue()) || 0; } catch (e) {}
+  });
+  try { cache.put(ck, JSON.stringify(left), 7200); } catch (e) {}
+  return { ok: true, prev: prev, left: left };
 }
 
 /* ---------- start a new year ----------
