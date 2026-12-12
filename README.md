@@ -6,7 +6,7 @@ A phone-friendly web app for logging online orders, deliveries and payments into
 - **Orders:** save an order when you place it (status Ordered). When the out-for-delivery message comes, tap the saved row (tick several rows for a multi-phone package) and paste the message to complete it.
 - **Out For Delivery:** one tap marks a package Delivered and adds Amount + Commission cut to the client whose card paid.
 - **Dealer Payments:** what each dealer still owes (delivered orders only), payments received, and **Start next year**, which creates next year's sheets and carries LEFT over as "Previous Year Due".
-- **Clients Payments:** what you owe each client, Pay (cash or "settled via dealer cut"), Share statement, Mark settled.
+- **Clients Payments:** what you owe each client, Pay (cash, "settled via dealer cut", or "paid by another client" who is holding your money), a Notes column beside each payment date, Share statement, Mark settled.
 - **Profit** (delivered orders) and **Tracking Search** across all dealers.
 
 ## Google Drive layout
