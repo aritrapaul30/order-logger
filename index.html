@@ -335,7 +335,7 @@
   textarea.paste::placeholder { font-size:12.5px; line-height:1.5; color:#8a9a97; }
   @media (max-width:700px) { textarea.paste::placeholder { font-size:12px !important; } }
   .ptab .short { display:none; }
-  @media (max-width:380px) { .ptab th, .ptab td { padding:8px 3px !important; font-size:12.5px !important; } .ptab th { font-size:10.5px !important; } .ptab td b { font-weight:700; } }
+  @media (max-width:420px) { .ptab th, .ptab td { padding:8px 3px !important; font-size:12.5px !important; } .ptab th { font-size:10.5px !important; } .ptab td b { font-weight:700; } }
   @media (max-width:700px) {
     .ptab .full { display:none; } .ptab .short { display:inline; } .ptab td .short { display:inline-block; }
     .ptab th, .ptab td { padding:9px 5px; font-size:13.5px; white-space:nowrap; }
@@ -394,6 +394,11 @@
   .csugg.rupay li { border-top-color:rgba(55,48,163,.16); }
   .csugg.rupay .cs-ic { background:#fff; } .csugg .cs-ic { background:#fff; box-shadow:0 2px 8px rgba(11,110,99,.12); }
   .cs-tag.warn { background:#fff1da; } .cs-tag.ok { background:#dcf1e2; }
+  /* v14.12-7 */
+  .kpi.mid { display:flex; flex-direction:column; justify-content:center; }
+  .kpi.wide { grid-column:1 / -1; }
+  .kpi .val.big { font-size:clamp(30px, 8.5vw, 38px); line-height:1.15; background:linear-gradient(90deg, #0d2b6b, #0277bd 55%, #00b8d4); -webkit-background-clip:text; background-clip:text; color:transparent; width:fit-content; }
+  .ptab td .short { white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -1863,8 +1868,8 @@ function renderCards() {
   };
   let html = `<div class="kpis">
       <div class="kpi net"><div class="lbl">Milestones reached</div><div class="val">${done} / ${withMile}</div><div class="sub">cards this card year</div></div>
-      <div class="kpi"><div class="lbl">Still to spend</div><div class="val">${inr(stillAll)}</div><div class="sub">across all cards</div></div>
       <div class="kpi"><div class="lbl">Renewing in 30 days, not reached</div><div class="val">${soon.length}</div><div class="sub">${soon.length ? esc(soon.map(x => cardWhose(x.c.name) + cardShort(x.c.name)).join(", ")) : "none"}</div></div>
+      <div class="kpi wide"><div class="lbl">Still to spend</div><div class="val big">${inr(stillAll)}</div><div class="sub">across all cards</div></div>
     </div>${cardSuggest(items)}`;
   const openH = (() => { try { return JSON.parse(lsGet("cardsOpen") || "[]"); } catch (e) { return []; } })();
   for (const h of order) {
@@ -2054,7 +2059,7 @@ function renderProfit() {
       <div class="kpi net"><div class="lbl">Net profit, ${label(thisMonth)}</div><div class="val">${inr(cur ? net(cur) : 0)}</div></div>
       <div class="kpi net"><div class="lbl">Net profit, all months</div><div class="val">${inr(net(tot))}</div></div>
       <div class="kpi"><div class="lbl">Commission cut, all months</div><div class="val">${inr(tot.cut)}</div></div>
-      <div class="kpi net"><div class="lbl">All dealers, net profit</div><div class="val">${inr(allNet)}</div></div>
+      <div class="kpi net mid"><div class="lbl">All dealers, net profit</div><div class="val">${inr(allNet)}</div></div>
     </div>` + (profitView === "combined" ? combinedTable(keys, label) : `
     <div class="scroll"><table class="list"><tr><th>Month</th><th class="num opt2">Orders</th><th class="num">Commission</th><th class="num opt">Cashback</th><th class="num opt">Bulk extra</th><th class="num opt2">Comm. cut</th><th class="num">Net profit</th><th class="opt" style="width:20%"></th></tr>` +
     keys.map(k => { const m = months[k], n = net(m);
@@ -2074,7 +2079,7 @@ function combinedTable(keys, label) {
   const cell = v => `<td class="num${v < 0 ? " neg" : ""}">${v ? inr(v) : "-"}</td>`;
   return `<div class="dsmall" style="margin:0 0 6px">${legend}</div>
     <div class="scroll"><table class="list ptab"><tr><th>Month</th>${ds.map(d => `<th class="num"><span class="full">${esc(DEALERS[d].name)}</span><span class="short">${esc(DEALERS[d].name.split(" ")[0])}</span></th>`).join("")}<th class="num"><span class="full">Total Profit</span><span class="short">Total</span></th><th class="opt" style="width:20%"></th></tr>` +
-    rowsN.map(r => `<tr><td><span class="full">${label(r.k)}</span><span class="short">${label(r.k).split(" ")[0]}<span class="yr">${label(r.k).split(" ")[1] || ""}</span></span></td>${ds.map(d => cell(r[d])).join("")}<td class="num${r.total < 0 ? " neg" : ""}"><b>${inr(r.total)}</b></td><td class="opt">${bar(r)}</td></tr>`).join("") +
+    rowsN.map(r => `<tr><td><span class="full">${label(r.k)}</span><span class="short">${label(r.k)}</span></td>${ds.map(d => cell(r[d])).join("")}<td class="num${r.total < 0 ? " neg" : ""}"><b>${inr(r.total)}</b></td><td class="opt">${bar(r)}</td></tr>`).join("") +
     `<tr class="total"><td>Total</td>${ds.map(d => `<td class="num">${inr(tot[d])}</td>`).join("")}<td class="num">${inr(tot.total)}</td><td class="opt"></td></tr></table></div>`;
 }
 $("profitSeg").addEventListener("click", e => { const b = e.target.closest("[data-pv]"); if (!b) return; profitView = b.dataset.pv; lsSet("profitView", profitView); renderProfit(); });
@@ -2713,7 +2718,7 @@ $("dealerSeg").addEventListener("click", e => {
   dealer = k; lsSet("dealer", k); renderDealerSeg(); resetOrderForm(); note("orderNote"); renderAll();
 });
 /* ---------- swipe left / right to change tabs (phones + laptop trackpads) ---------- */
-const APP_VERSION = "v14.12-6";
+const APP_VERSION = "v14.12-7";
 function goTab(dir) {
   const tabs = [...document.querySelectorAll("nav button")], i = tabs.findIndex(b => b.classList.contains("active"));
   const next = tabs[i + dir];
