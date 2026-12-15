@@ -410,7 +410,7 @@
         transition:color .3s, padding .45s var(--spring), font-size .45s var(--spring), transform .4s var(--spring); }
   nav button.active { color:#fff; }
   nav button:active { transform:scale(1.08); }
-  nav .lens { position:absolute; z-index:0; top:6px; left:0; height:36px; width:60px; border-radius:999px; pointer-events:none;
+  nav .lens { will-change:left, width, transform; transform:translateZ(0); -webkit-backface-visibility:hidden; backface-visibility:hidden; position:absolute; z-index:0; top:6px; left:0; height:36px; width:60px; border-radius:999px; pointer-events:none;
         background:linear-gradient(135deg, rgba(30,176,158,.90), rgba(11,110,99,.92));
         box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.55), inset -1px -1px 1px rgba(255,255,255,.2), inset 0 0 12px rgba(255,255,255,.12), 0 4px 14px rgba(11,110,99,.32);
         transition:left .55s var(--spring), width .55s var(--spring), top .45s var(--spring), height .45s var(--spring); }
@@ -2845,7 +2845,7 @@ $("dealerSeg").addEventListener("click", e => {
   dealer = k; lsSet("dealer", k); renderDealerSeg(); resetOrderForm(); note("orderNote"); renderAll();
 });
 /* ---------- swipe left / right to change tabs (phones + laptop trackpads) ---------- */
-const APP_VERSION = "v14.12-9";
+const APP_VERSION = "v14.12-10";
 function goTab(dir) {
   const tabs = [...document.querySelectorAll("nav button")], i = tabs.findIndex(b => b.classList.contains("active"));
   const next = tabs[i + dir];
@@ -3090,7 +3090,23 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
 /* the glass tab bar shrinks while scrolling down and grows back when scrolling up */
 (() => {
   const nav = document.querySelector("nav"); let last = 0, raf = 0;
-  const follow = () => { const end = performance.now() + 520; const step = () => { placeLens(nav, nav.querySelector("button.active"), true); if (performance.now() < end) raf = requestAnimationFrame(step); }; cancelAnimationFrame(raf); step(); };
+  // while the bar resizes, keep the selected tab where it was on screen (and fully inside the bar), with the lens glued to it
+  const follow = () => {
+    const btn = nav.querySelector("button.active"); if (!btn) return;
+    const anchor = btn.offsetLeft + btn.offsetWidth / 2 - nav.scrollLeft, end = performance.now() + 600;
+    const step = () => {
+      const b = nav.querySelector("button.active");
+      if (b) {
+        let x = b.offsetLeft + b.offsetWidth / 2 - anchor;
+        x = Math.min(x, b.offsetLeft - 8);                                       // left edge stays visible
+        x = Math.max(x, b.offsetLeft + b.offsetWidth - nav.clientWidth + 8);     // right edge stays visible
+        nav.scrollLeft = Math.max(0, Math.min(x, nav.scrollWidth - nav.clientWidth));
+        placeLens(nav, b, true);
+      }
+      if (performance.now() < end) raf = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(raf); step();
+  };
   document.querySelectorAll(".tab").forEach(t => t.addEventListener("scroll", () => {
     const y = t.scrollTop, mini = nav.classList.contains("mini");
     if (y > 60 && y > last + 4 && !mini) { nav.classList.add("mini"); follow(); }
