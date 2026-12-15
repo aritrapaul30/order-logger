@@ -423,8 +423,17 @@
   .tab.leaving, .tab.peek { display:block !important; position:fixed; z-index:1; pointer-events:none; margin:0; }
   .tab { touch-action:pan-y pinch-zoom; }
   /* iOS 26 Safari tints its top strip from a fixed bar touching the top edge (theme-color is ignored there) */
-  #topTint { position:fixed; top:0; left:0; right:0; height:max(2px, env(safe-area-inset-top)); background-color:#0b6e63; z-index:50; pointer-events:none; }
-  html { background-color:#e6f4f1; }
+  #topTint, #botTint { position:fixed; left:0; right:0; z-index:50; pointer-events:none;
+        -webkit-mask-image:linear-gradient(transparent, transparent); mask-image:linear-gradient(transparent, transparent); }   /* invisible, but Safari still samples its colour */
+  #topTint { top:0; height:calc(env(safe-area-inset-top, 0px) + 12px); background-color:#0b6e63; }
+  #botTint { bottom:0; height:calc(env(safe-area-inset-bottom, 0px) + 12px); background-color:#e6f4f1; }
+  html { background-color:#0b6e63; } body { background-color:#e6f4f1; }
+  nav { display:block !important; overflow:visible !important; padding:0 !important; gap:0 !important; }
+  nav.mini { padding:0 !important; }
+  .navin { position:relative; display:flex; gap:2px; padding:5px 6px 6px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain;
+        border-radius:30px; -webkit-mask-image:-webkit-radial-gradient(white, black); mask-image:radial-gradient(white, black); }   /* clips the lens to the capsule, also in Safari */
+  .navin::-webkit-scrollbar { display:none; }
+  nav .lens { will-change:auto !important; transform:none; -webkit-backface-visibility:visible; backface-visibility:visible; }
   @keyframes inFromR { from { transform:translateX(38%); opacity:0; } to { transform:none; opacity:1; } }
   @keyframes inFromL { from { transform:translateX(-38%); opacity:0; } to { transform:none; opacity:1; } }
   @keyframes outToL { to { transform:translateX(-26%); opacity:0; } }
@@ -510,7 +519,7 @@
 </style>
 </head>
 <body>
-<div id="topTint" aria-hidden="true"></div>
+<div id="topTint" aria-hidden="true"></div><div id="botTint" aria-hidden="true"></div>
 <header>
   <div class="who">
     <div class="avatar">DD</div>
@@ -524,6 +533,7 @@
   </div>
 </header>
 <nav>
+ <div class="navin">
   <button data-tab="orders" class="active"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Orders <span class="badge" id="incCount">0</span></button>
   <button data-tab="ofd"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v9H2zM13 9h4l3 3v3h-7z"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Out For Delivery <span class="badge" id="ofdCount">0</span></button>
   <button data-tab="pay"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12M6 9h12M6 4c5 0 7 1.5 7 5s-3 5-7 5l8 7"/></svg>Dealer Payments</button>
@@ -533,6 +543,7 @@
   <button data-tab="track"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Tracking Search</button>
   <button data-tab="last"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Last 5 Orders</button>
   <button data-tab="cards"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>Card Milestone</button>
+ </div>
 </nav>
 
 <!-- ============ ORDERS ============ -->
@@ -2845,7 +2856,7 @@ function placeLens(box, btn, instant) {
   lens.style.top = btn.offsetTop + "px"; lens.style.height = btn.offsetHeight + "px";   // layout values: unaffected by the bar's shrink scale
   lens.dataset.at = btn.dataset.tab || btn.dataset.dealer;
   if (instant) { void lens.offsetWidth; lens.style.transition = ""; }
-  else if (moved && lens.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+  else if (moved && lens.animate && !window.__tabNoAnim && !matchMedia("(prefers-reduced-motion: reduce)").matches)   // no squish after a swipe: the lens already travelled with the thumb
     lens.animate([{ transform: "scale(1,1)" }, { transform: "scale(1.14,.84)", offset: .35 }, { transform: "scale(.97,1.04)", offset: .7 }, { transform: "scale(1,1)" }], { duration: 560, easing: "ease-out" });
 }
 // the same rose-gold mandala as the shared pictures, behind the top banner
@@ -2856,7 +2867,7 @@ $("dealerSeg").addEventListener("click", e => {
   dealer = k; lsSet("dealer", k); renderDealerSeg(); resetOrderForm(); note("orderNote"); renderAll();
 });
 /* ---------- swipe left / right to change tabs (phones + laptop trackpads) ---------- */
-const APP_VERSION = "v14.12-12";
+const APP_VERSION = "v14.12-13";
 function goTab(dir) {
   const tabs = [...document.querySelectorAll("nav button")], i = tabs.findIndex(b => b.classList.contains("active"));
   const next = tabs[i + dir];
@@ -2873,9 +2884,9 @@ function goTab(dir) {
   };
   /* free-flowing swipe: the page follows the thumb, the next tab peeks in beside it,
      and on release it either completes or springs back */
-  const EASE = "cubic-bezier(.22,1,.36,1)";
+  const EASE = "cubic-bezier(.25,.9,.35,1)";
   let drag = null;   // { cur, nb, nbBtn, curBtn, dir, W, lock }
-  const navEl = document.querySelector("nav"), lens = () => navEl.querySelector(":scope > .lens");
+  const navEl = document.querySelector("nav .navin"), lens = () => navEl.querySelector(":scope > .lens");
   const reset = d => {
     for (const el of [d.cur, d.nb]) if (el) { el.style.transition = ""; el.style.transform = ""; }
     if (d.nb) { d.nb.classList.remove("peek"); ["top", "left", "width", "height"].forEach(k => d.nb.style[k] = ""); }
@@ -2884,7 +2895,11 @@ function goTab(dir) {
   const begin = dir => {
     const btns = [...navEl.querySelectorAll("button")], i = btns.findIndex(b => b.classList.contains("active"));
     const cur = document.querySelector(".tab.active"), r = cur.getBoundingClientRect(), nbBtn = btns[i + dir] || null;
-    const d = { cur, dir, W: r.width, curBtn: btns[i], nbBtn, nb: nbBtn ? $("tab-" + nbBtn.dataset.tab) : null };
+    const d = { cur, dir, W: r.width, curBtn: btns[i], nbBtn, nb: nbBtn ? $("tab-" + nbBtn.dataset.tab) : null, s0: navEl.scrollLeft, s1: navEl.scrollLeft };
+    if (nbBtn) {   // ribbon scroll that shows the whole neighbouring tab (and keeps the current one in view where possible)
+      const max = navEl.scrollWidth - navEl.clientWidth, lo = nbBtn.offsetLeft + nbBtn.offsetWidth - navEl.clientWidth + 10, hi = nbBtn.offsetLeft - 10;
+      d.s1 = Math.max(0, Math.min(max, Math.min(hi, Math.max(lo, d.s0))));
+    }
     if (d.nb) { d.nb.classList.add("peek"); Object.assign(d.nb.style, { top: r.top + "px", left: r.left + "px", width: r.width + "px", height: r.height + "px", transition: "none" }); }
     cur.style.transition = "none"; cur.style.animation = "none";
     const l = lens(); if (l) l.style.transition = "none";
@@ -2895,23 +2910,26 @@ function goTab(dir) {
     d.cur.style.transform = `translate3d(${x}px,0,0)`;
     if (d.nb) d.nb.style.transform = `translate3d(${x + (d.dir > 0 ? d.W : -d.W)}px,0,0)`;
     const l = lens();                                                 // the glass lens slides along with the thumb
+    if (d.nb) navEl.scrollLeft = d.s0 + (d.s1 - d.s0) * Math.min(1, Math.abs(dx) / d.W);
     if (l && d.nb) { const p = Math.min(1, Math.abs(dx) / d.W), a = d.curBtn, b = d.nbBtn;
       l.style.left = (a.offsetLeft + (b.offsetLeft - a.offsetLeft) * p) + "px"; l.style.width = (a.offsetWidth + (b.offsetWidth - a.offsetWidth) * p) + "px"; }
   };
   const release = (d, dx, v) => {
-    const done = d.nb && (Math.abs(dx) > d.W * 0.33 || (Math.abs(v) > 0.45 && Math.sign(v) === Math.sign(dx)));
-    const t = `transform .34s ${EASE}`;
+    const done = d.nb && (Math.abs(dx) > d.W * 0.25 || (Math.abs(v) > 0.3 && Math.sign(v) === Math.sign(dx)));
+    const rest = done ? d.W - Math.abs(dx) : Math.abs(dx), ms = Math.round(Math.max(140, Math.min(260, rest / Math.max(Math.abs(v), 1.6))));
+    const t = `transform ${ms}ms ${EASE}`;
     d.cur.style.transition = t; if (d.nb) d.nb.style.transition = t;
     const l = lens(); if (l) l.style.transition = "";
     if (done) {
       d.cur.style.transform = `translate3d(${d.dir > 0 ? -d.W : d.W}px,0,0)`; d.nb.style.transform = "translate3d(0,0,0)";
       if (l) { l.style.left = d.nbBtn.offsetLeft + "px"; l.style.width = d.nbBtn.offsetWidth + "px"; }
-      setTimeout(() => { reset(d); window.__tabNoAnim = true; d.nbBtn.click(); window.__tabNoAnim = false;
-        d.nbBtn.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" }); }, 350);
+      navEl.scrollTo({ left: d.s1, behavior: "smooth" });
+      setTimeout(() => { reset(d); window.__tabNoAnim = true; d.nbBtn.click(); window.__tabNoAnim = false; }, ms + 15);
     } else {
       d.cur.style.transform = "translate3d(0,0,0)"; if (d.nb) d.nb.style.transform = `translate3d(${d.dir > 0 ? d.W : -d.W}px,0,0)`;
       if (l) placeLens(navEl, d.curBtn);
-      setTimeout(() => reset(d), 350);
+      navEl.scrollTo({ left: d.s0, behavior: "smooth" });
+      setTimeout(() => reset(d), ms + 15);
     }
   };
   let lastX = 0, lastT = 0, vel = 0, mode = null;   // mode: null until the first 10 px decide, then "x" or "y"
@@ -2925,7 +2943,7 @@ function goTab(dir) {
     if (e.touches.length > 1) { if (drag) { release(drag, 0, 0); drag = null; } x0 = null; return; }
     x1 = e.touches[0].clientX; y1 = e.touches[0].clientY;
     const dx = x1 - x0, dy = y1 - y0;
-    if (!mode) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; mode = Math.abs(dx) > Math.abs(dy) * 1.15 ? "x" : "y"; if (mode === "y") { x0 = null; return; } }
+    if (!mode) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; mode = Math.abs(dx) > Math.abs(dy) * 1.15 ? "x" : "y"; if (mode === "y") { x0 = null; return; } }
     if (e.cancelable) e.preventDefault();                               // we own this gesture now: no vertical scroll
     const now = Date.now(); vel = (x1 - lastX) / Math.max(1, now - lastT) * 0.6 + vel * 0.4; lastX = x1; lastT = now;
     const dir = dx < 0 ? 1 : -1;
@@ -3154,7 +3172,7 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
   }
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + b.dataset.tab));
   document.querySelector("nav").classList.remove("mini");
-  placeLens(document.querySelector("nav"), b);
+  placeLens(document.querySelector("nav .navin"), b);
   b.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
 }));
 /* the glass tab bar shrinks while scrolling down and grows back when scrolling up */
@@ -3169,7 +3187,7 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
     else if (acc > 28 && y > 60) nav.classList.add("mini");
     else if (acc < -28) nav.classList.remove("mini");
   }, { passive: true }));
-  const init = () => { placeLens(nav, nav.querySelector("button.active"), true); placeLens($("dealerSeg"), $("dealerSeg").querySelector("button.on"), true); };
+  const init = () => { placeLens(nav.querySelector(".navin"), nav.querySelector("button.active"), true); placeLens($("dealerSeg"), $("dealerSeg").querySelector("button.on"), true); };
   addEventListener("resize", init); addEventListener("load", init); if (document.fonts) document.fonts.ready.then(init); setTimeout(init, 50);
 })();
 
