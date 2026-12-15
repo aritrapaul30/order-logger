@@ -399,6 +399,53 @@
   .kpi.wide { grid-column:1 / -1; }
   .kpi .val.big { font-size:clamp(30px, 8.5vw, 38px); line-height:1.15; background:linear-gradient(90deg, #0d2b6b, #0277bd 55%, #00b8d4); -webkit-background-clip:text; background-clip:text; color:transparent; width:fit-content; }
   .ptab td .short { white-space:nowrap; }
+  /* ---- liquid glass (Apple style: clear fill, bright rims, spring motion) ---- */
+  :root { --spring:cubic-bezier(.34,1.45,.5,1); --rim:inset 1.5px 1.5px 1px rgba(255,255,255,.85), inset -1px -1px 1px rgba(255,255,255,.4), inset 0 0 0 .5px rgba(255,255,255,.45); }
+  nav { top:8px; margin:10px 10px -62px; padding:6px; border-radius:30px; gap:2px; border:0;
+        background:rgba(255,255,255,.42);
+        -webkit-backdrop-filter:blur(18px) saturate(190%) brightness(1.05); backdrop-filter:blur(18px) saturate(190%) brightness(1.05);
+        box-shadow:var(--rim), 0 10px 30px rgba(11,110,99,.16), 0 1px 3px rgba(11,110,99,.08);
+        transition:padding .45s var(--spring), border-radius .45s var(--spring); }
+  nav button { position:relative; z-index:1; color:#2f4b45; background:transparent !important; box-shadow:none !important;
+        transition:color .3s, padding .45s var(--spring), font-size .45s var(--spring), transform .4s var(--spring); }
+  nav button.active { color:#fff; }
+  nav button:active { transform:scale(1.08); }
+  nav .lens { position:absolute; z-index:0; top:6px; left:0; height:36px; width:60px; border-radius:999px; pointer-events:none;
+        background:linear-gradient(135deg, rgba(30,176,158,.90), rgba(11,110,99,.92));
+        box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.55), inset -1px -1px 1px rgba(255,255,255,.2), inset 0 0 12px rgba(255,255,255,.12), 0 4px 14px rgba(11,110,99,.32);
+        transition:left .55s var(--spring), width .55s var(--spring), top .45s var(--spring), height .45s var(--spring); }
+  nav.mini { padding:4px; }
+  nav.mini button { padding:5px 11px; font-size:12.5px; }
+  .tab { padding-top:76px; scroll-padding-top:76px; }
+  .tab.active { animation:tabIn .38s var(--spring); }
+  @keyframes tabIn { from { opacity:0; transform:translateY(10px) scale(.99); } to { opacity:1; transform:none; } }
+  /* banner controls */
+  .seg, .yearsel, header .hbtn, .avatar { border:0 !important; background:rgba(255,255,255,.13) !important;
+        -webkit-backdrop-filter:blur(10px) saturate(180%); backdrop-filter:blur(10px) saturate(180%);
+        box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.42), inset -1px -1px 1px rgba(255,255,255,.14), inset 0 0 0 .5px rgba(255,255,255,.22) !important;
+        transition:transform .4s var(--spring), background .25s; }
+  .seg { position:relative; }
+  .seg button { position:relative; z-index:1; background:transparent !important; box-shadow:none !important; transition:color .3s, transform .4s var(--spring); }
+  .seg button.on { color:#0b6e63; }
+  .seg .lens { position:absolute; z-index:0; top:3px; left:3px; height:30px; width:80px; border-radius:999px; pointer-events:none;
+        background:rgba(255,255,255,.94);
+        box-shadow:inset 1.5px 1.5px 1px #fff, inset -1px -1px 1px rgba(11,110,99,.10), 0 3px 10px rgba(0,40,35,.22);
+        transition:left .55s var(--spring), width .55s var(--spring); }
+  header .hbtn.primary { background:rgba(255,255,255,.94) !important; color:#0b6e63;
+        box-shadow:inset 1.5px 1.5px 1px #fff, inset -1px -1px 1px rgba(11,110,99,.10), 0 3px 10px rgba(0,40,35,.22) !important; }
+  header .hbtn:active, .yearsel:active, .seg button:active { transform:scale(1.08); }
+  /* mild glass on the rest */
+  .panel { background:rgba(255,255,255,.72);
+        -webkit-backdrop-filter:blur(18px) saturate(170%); backdrop-filter:blur(18px) saturate(170%);
+        border:0; box-shadow:var(--rim), 0 10px 30px rgba(11,110,99,.09); }
+  .kpi, #tab-pay .duebox, #tab-clients .duebox, .csugg, .lo, .ccard { box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.8), inset -1px -1px 1px rgba(255,255,255,.35), 0 8px 22px rgba(11,110,99,.11); }
+  .field input, .field select, textarea.paste { background:rgba(255,255,255,.6); border-color:rgba(11,110,99,.15); }
+  .btn { transition:transform .4s var(--spring), box-shadow .2s;
+        box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.4), inset -1px -1px 1px rgba(255,255,255,.12), 0 6px 16px rgba(11,110,99,.26); }
+  .btn:active { transform:scale(1.05); }
+  .btn.ghost { background:rgba(255,255,255,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border:0;
+        box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.9), inset -1px -1px 1px rgba(11,110,99,.08), inset 0 0 0 .5px rgba(11,110,99,.12), 0 3px 10px rgba(11,110,99,.08); }
+  @media (prefers-reduced-motion:reduce) { nav .lens, .seg .lens, nav, nav button { transition:none !important; } .tab.active { animation:none; } }
 </style>
 </head>
 <body>
@@ -411,7 +458,6 @@
     <select id="yearSel" class="yearsel" title="Year"></select>
     <div class="seg" id="dealerSeg"></div>
     <button class="hbtn primary" id="btnConnect">Connect</button>
-    <button class="hbtn" id="btnSettings">Shortcuts</button>
     <button class="hbtn" id="btnNewYear" hidden title="Create next year's dealer sheets">Start next year</button>
   </div>
 </header>
@@ -687,15 +733,6 @@
   <div class="row"><button class="btn ghost" id="gDisconnect">Disconnect</button><button class="btn ghost" data-close>Close</button><button class="btn" id="gSave">Connect</button></div>
 </dialog>
 
-<dialog id="dlgSettings">
-  <h3>Shortcuts</h3>
-  <p class="hint">One per line as <b>CODE = full text</b>. Saved only in this browser.</p>
-  <b>Address shortcuts</b>
-  <textarea id="setAddr" placeholder="LKO = Triveni Nagar First FRJ Colony, ..."></textarea>
-  <b>Platform shortcuts</b>
-  <textarea id="setPlat" style="min-height:70px"></textarea>
-  <div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="saveSettings">Save</button></div>
-</dialog>
 
 <script>
 "use strict";
@@ -2119,6 +2156,13 @@ $("btnAddPay").addEventListener("click", async () => {
 $("btnClearPay").addEventListener("click", () => { resetPayForm(); note("payNote"); });
 
 /* ======================= clients tab ======================= */
+/* order date of the oldest transaction not yet covered by what was given (oldest first) */
+function clientOldestUnpaid(b) {
+  let covered = b.owed - b.left;
+  const ts = b.entries.filter(e => e.amt > 0).sort((x, y) => (x.od ? +x.od : Infinity) - (y.od ? +y.od : Infinity));
+  for (const e of ts) { if (covered + 0.5 >= e.amt) { covered -= e.amt; continue; } return e.od instanceof Date ? e.od : null; }
+  return null;
+}
 function renderClients() {
   if (!connected) return;
   const C = L.clients;
@@ -2140,13 +2184,18 @@ function renderClients() {
     adv ? ["Get back", inr(adv), "pur"] : ["Settled", `${C.filter(b => Math.round(b.left) === 0).length} of ${C.length}`, "grn"],
     adv ? [net < 0 ? "Net to you" : net > 0 ? "Net to give" : "Net", inr(Math.abs(net)), net < 0 ? "grn" : ""] : null
   ].filter(Boolean).map(([l, v, c]) => `<div class="ctile ${c}"><span>${l}</span><b>${v}</b></div>`).join("");
-  $("clientCards").innerHTML = C.map((b, i) => {
+  const order = C.map((b, i) => ({ b, i, od: clientOldestUnpaid(b) })).sort((x, y) => {
+    const g = v => Math.round(v.b.left) > 0 ? 0 : Math.round(v.b.left) < 0 ? 1 : 2;   // to get money, then holding extra, then settled
+    return g(x) - g(y) || (g(x) === 0 ? ((x.od ? +x.od : Infinity) - (y.od ? +y.od : Infinity) || y.b.left - x.b.left) : g(x) === 1 ? x.b.left - y.b.left : 0);
+  });
+  $("clientCards").innerHTML = order.map(({ b, i, od }) => {
     const zero = Math.round(b.left) === 0, extra = Math.round(b.left) < 0;
+    const waitDays = !zero && !extra && od ? Math.max(0, Math.round((today() - od) / 864e5)) : null;
     const rows = b.entries.map(e => `<tr><td>${fmtDate(e.od)}</td><td class="num">${e.amt !== null ? inr(e.amt) : ""}</td><td class="num">${e.given !== null ? inr(e.given) : ""}</td><td>${esc(fmtDate(e.gdate))}</td><td>${esc(e.note)}</td><td>${e.given !== null || e.gdate || e.note ? `<button class="btn small ghost" data-editgiven="${i}:${e.row}">Edit</button>` : ""}</td></tr>`).join("");
     return `<div class="ccard ${zero ? "zero" : extra ? "extra" : ""}">
       <h3>${esc(b.name)}</h3>
       <div class="left">${inr(b.left)}</div>
-      <div class="meta">${extra ? "you will get this back" : "left to give"} · owed ${inr(b.owed)} · given ${inr(b.given)} · ${b.entries.filter(e => e.amt !== null).length} transactions</div>
+      <div class="meta">${extra ? "you will get this back" : "left to give"}${waitDays !== null ? ` · oldest unpaid ${imgDate(od)} (${waitDays} day${waitDays === 1 ? "" : "s"})` : ""} · owed ${inr(b.owed)} · given ${inr(b.given)} · ${b.entries.filter(e => e.amt !== null).length} transactions</div>
       <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn small" data-pay="${i}">Pay</button>
         ${Math.round(b.left) < 0 ? `<button class="btn small" data-back="${i}">Received back</button>` : ""}
@@ -2708,7 +2757,24 @@ $("trackQ").addEventListener("keydown", e => { if (e.key === "Enter") searchTrac
 
 /* ======================= dealer picker, tabs, render ======================= */
 function renderDealerSeg() {
-  $("dealerSeg").innerHTML = Object.entries(DEALERS).map(([k, d]) => `<button data-dealer="${k}" class="${k === dealer ? "on" : ""}">${esc(d.name)}</button>`).join("");
+  const seg = $("dealerSeg"), btns = seg.querySelectorAll("button[data-dealer]");
+  if (btns.length === Object.keys(DEALERS).length) btns.forEach(b => b.classList.toggle("on", b.dataset.dealer === dealer));
+  else seg.innerHTML = `<span class="lens"></span>` + Object.entries(DEALERS).map(([k, d]) => `<button data-dealer="${k}" class="${k === dealer ? "on" : ""}">${esc(d.name)}</button>`).join("");
+  placeLens(seg, seg.querySelector("button.on"));
+}
+/* glass lens that slides and squishes like Apple's Liquid Glass */
+function placeLens(box, btn, instant) {
+  if (!box || !btn) return;
+  let lens = box.querySelector(":scope > .lens");
+  if (!lens) { lens = document.createElement("span"); lens.className = "lens"; box.prepend(lens); instant = true; }
+  const moved = lens.dataset.at && lens.dataset.at !== (btn.dataset.tab || btn.dataset.dealer);
+  if (instant) lens.style.transition = "none";
+  lens.style.left = btn.offsetLeft + "px"; lens.style.width = btn.offsetWidth + "px";
+  lens.style.top = btn.offsetTop + "px"; lens.style.height = btn.offsetHeight + "px";
+  lens.dataset.at = btn.dataset.tab || btn.dataset.dealer;
+  if (instant) { void lens.offsetWidth; lens.style.transition = ""; }
+  else if (moved && lens.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    lens.animate([{ transform: "scale(1,1)" }, { transform: "scale(1.14,.84)", offset: .35 }, { transform: "scale(.97,1.04)", offset: .7 }, { transform: "scale(1,1)" }], { duration: 560, easing: "ease-out" });
 }
 // the same rose-gold mandala as the shared pictures, behind the top banner
 (() => { try { const c = document.createElement("canvas"); c.width = c.height = 900; drawMandala(c.getContext("2d"), 450, 450);
@@ -2718,7 +2784,7 @@ $("dealerSeg").addEventListener("click", e => {
   dealer = k; lsSet("dealer", k); renderDealerSeg(); resetOrderForm(); note("orderNote"); renderAll();
 });
 /* ---------- swipe left / right to change tabs (phones + laptop trackpads) ---------- */
-const APP_VERSION = "v14.12-7";
+const APP_VERSION = "v14.12-8";
 function goTab(dir) {
   const tabs = [...document.querySelectorAll("nav button")], i = tabs.findIndex(b => b.classList.contains("active"));
   const next = tabs[i + dir];
@@ -2957,7 +3023,22 @@ function renderLastOrders() {
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x === b));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + b.dataset.tab));
+  placeLens(document.querySelector("nav"), b);
+  b.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
 }));
+/* the glass tab bar shrinks while scrolling down and grows back when scrolling up */
+(() => {
+  const nav = document.querySelector("nav"); let last = 0, raf = 0;
+  const follow = () => { const end = performance.now() + 520; const step = () => { placeLens(nav, nav.querySelector("button.active"), true); if (performance.now() < end) raf = requestAnimationFrame(step); }; cancelAnimationFrame(raf); step(); };
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("scroll", () => {
+    const y = t.scrollTop, mini = nav.classList.contains("mini");
+    if (y > 60 && y > last + 4 && !mini) { nav.classList.add("mini"); follow(); }
+    else if ((y < last - 4 || y < 20) && mini) { nav.classList.remove("mini"); follow(); }
+    last = y;
+  }, { passive: true }));
+  const init = () => { placeLens(nav, nav.querySelector("button.active"), true); placeLens($("dealerSeg"), $("dealerSeg").querySelector("button.on"), true); };
+  addEventListener("resize", init); addEventListener("load", init); if (document.fonts) document.fonts.ready.then(init); setTimeout(init, 50);
+})();
 
 /* ======================= years ======================= */
 function latestYear() { return YEARS.length ? YEARS[YEARS.length - 1] : ""; }
@@ -3028,8 +3109,6 @@ $("gSave").addEventListener("click", async () => {
   catch (e) { note("gNote", "err", esc(e.message)); } finally { $("gSave").disabled = false; }
 });
 $("gDisconnect").addEventListener("click", () => { remote = null; connected = false; lsSet("remote", "null"); forgetCopies(); $("fileStatus").textContent = "Not connected"; $("dlgConnect").close(); });
-$("btnSettings").addEventListener("click", () => { $("setAddr").value = loadMap("addr", "").txt; $("setPlat").value = loadMap("plat", DEFAULT_PLATFORMS).txt; $("dlgSettings").showModal(); });
-$("saveSettings").addEventListener("click", () => { lsSet("addr", $("setAddr").value); lsSet("plat", $("setPlat").value); addrMap = loadMap("addr", "").map; platMap = loadMap("plat", DEFAULT_PLATFORMS).map; $("dlgSettings").close(); });
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 
 /* ======================= dashboard (all years) ======================= */
