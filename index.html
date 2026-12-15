@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e63">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -414,11 +416,16 @@
         background:linear-gradient(135deg, rgba(30,176,158,.90), rgba(11,110,99,.92));
         box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.55), inset -1px -1px 1px rgba(255,255,255,.2), inset 0 0 12px rgba(255,255,255,.12), 0 4px 14px rgba(11,110,99,.32);
         transition:left .55s var(--spring), width .55s var(--spring), top .45s var(--spring), height .45s var(--spring); }
-  nav.mini { padding:4px; }
-  nav.mini button { padding:5px 11px; font-size:12.5px; }
+  nav { transform-origin:50% 0; transition:transform .45s var(--spring); will-change:transform; }
+  nav.mini { transform:scale(.88); }
   .tab { padding-top:76px; scroll-padding-top:76px; }
-  .tab.active { animation:tabIn .38s var(--spring); }
-  @keyframes tabIn { from { opacity:0; transform:translateY(10px) scale(.99); } to { opacity:1; transform:none; } }
+  html, body { overflow-x:hidden; }
+  .tab.leaving { display:block !important; position:fixed; z-index:1; pointer-events:none; margin:0; }
+  @keyframes inFromR { from { transform:translateX(38%); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes inFromL { from { transform:translateX(-38%); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes outToL { to { transform:translateX(-26%); opacity:0; } }
+  @keyframes outToR { to { transform:translateX(26%); opacity:0; } }
+  header { padding-top:max(14px, calc(env(safe-area-inset-top) + 8px)) !important; }
   /* banner controls */
   .seg, .yearsel, header .hbtn, .avatar { border:0 !important; background:rgba(255,255,255,.13) !important;
         -webkit-backdrop-filter:blur(10px) saturate(180%); backdrop-filter:blur(10px) saturate(180%);
@@ -445,7 +452,7 @@
   .btn:active { transform:scale(1.05); }
   .btn.ghost { background:rgba(255,255,255,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border:0;
         box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.9), inset -1px -1px 1px rgba(11,110,99,.08), inset 0 0 0 .5px rgba(11,110,99,.12), 0 3px 10px rgba(11,110,99,.08); }
-  @media (prefers-reduced-motion:reduce) { nav .lens, .seg .lens, nav, nav button { transition:none !important; } .tab.active { animation:none; } }
+  @media (prefers-reduced-motion:reduce) { nav .lens, .seg .lens, nav, nav button { transition:none !important; } .tab { animation:none !important; } }
   /* ---- Card Milestones, glass look ---- */
   .ci { width:14px; height:14px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   details.chold { border:0; border-radius:22px; background:rgba(255,255,255,.62); -webkit-backdrop-filter:blur(14px) saturate(170%); backdrop-filter:blur(14px) saturate(170%);
@@ -494,7 +501,7 @@
   .ccard .chip.bad { color:#9f1239; } .ccard .chip.bad .ci { color:#9f1239; }
   .ccard .cedit { display:inline-flex; align-items:center; gap:5px; }
   .ccard .cedit .ci { width:13px; height:13px; }
-  nav { padding:5px 6px 6px; } nav.mini { padding:3px 4px 4px; }
+  nav { padding:5px 6px 6px; }
   nav .lens { box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.55), inset -1px -1px 1px rgba(255,255,255,.2), inset 0 0 12px rgba(255,255,255,.12), 0 1px 6px rgba(11,110,99,.28) !important; }
 </style>
 </head>
@@ -2830,8 +2837,7 @@ function placeLens(box, btn, instant) {
   const moved = lens.dataset.at && lens.dataset.at !== (btn.dataset.tab || btn.dataset.dealer);
   if (instant) lens.style.transition = "none";
   lens.style.left = btn.offsetLeft + "px"; lens.style.width = btn.offsetWidth + "px";
-  const r = btn.getBoundingClientRect(), br = box.getBoundingClientRect();
-  lens.style.top = (r.top - br.top - box.clientTop) + "px"; lens.style.height = r.height + "px";
+  lens.style.top = btn.offsetTop + "px"; lens.style.height = btn.offsetHeight + "px";   // layout values: unaffected by the bar's shrink scale
   lens.dataset.at = btn.dataset.tab || btn.dataset.dealer;
   if (instant) { void lens.offsetWidth; lens.style.transition = ""; }
   else if (moved && lens.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -2845,15 +2851,13 @@ $("dealerSeg").addEventListener("click", e => {
   dealer = k; lsSet("dealer", k); renderDealerSeg(); resetOrderForm(); note("orderNote"); renderAll();
 });
 /* ---------- swipe left / right to change tabs (phones + laptop trackpads) ---------- */
-const APP_VERSION = "v14.12-10";
+const APP_VERSION = "v14.12-11";
 function goTab(dir) {
   const tabs = [...document.querySelectorAll("nav button")], i = tabs.findIndex(b => b.classList.contains("active"));
   const next = tabs[i + dir];
   if (!next) return;
   next.click();
   next.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-  const tab = document.querySelector(".tab.active");
-  if (tab) { tab.style.animation = "none"; void tab.offsetWidth; tab.style.animation = `slide${dir > 0 ? "L" : "R"} .22s ease-out`; }
 }
 (() => {
   let x0 = null, y0 = null, x1 = 0, y1 = 0, t0 = 0;
@@ -3081,37 +3085,35 @@ function renderLastOrders() {
         .filter(([, v]) => v).map(([l, v]) => `<div class="lo-f"><span>${l}</span><b>${esc(v)}</b></div>`).join("")}</div></div>`).join("")
     : `<div class="empty">No orders with a delivery date yet.</div>`;
 }
+let tabAnim = 0;
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
-  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x === b));
+  const btns = [...document.querySelectorAll("nav button")], from = btns.findIndex(x => x.classList.contains("active")), to = btns.indexOf(b);
+  const prev = document.querySelector(".tab.active"), next = $("tab-" + b.dataset.tab);
+  btns.forEach(x => x.classList.toggle("active", x === b));
+  if (prev && next && prev !== next && from >= 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const dir = to > from ? 1 : -1, r = prev.getBoundingClientRect(), st = prev.scrollTop;
+    document.querySelectorAll(".tab.leaving").forEach(t => { t.classList.remove("leaving"); t.removeAttribute("style"); });
+    prev.classList.add("leaving"); Object.assign(prev.style, { top: r.top + "px", left: r.left + "px", width: r.width + "px", height: r.height + "px", animation: `${dir > 0 ? "outToL" : "outToR"} .36s cubic-bezier(.22,1,.36,1) both` });
+    prev.scrollTop = st;
+    clearTimeout(tabAnim); tabAnim = setTimeout(() => { prev.classList.remove("leaving"); prev.removeAttribute("style"); }, 380);
+    next.style.animation = "none"; void next.offsetWidth; next.style.animation = `${dir > 0 ? "inFromR" : "inFromL"} .38s cubic-bezier(.22,1,.36,1) both`;
+  }
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + b.dataset.tab));
+  document.querySelector("nav").classList.remove("mini");
   placeLens(document.querySelector("nav"), b);
   b.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
 }));
 /* the glass tab bar shrinks while scrolling down and grows back when scrolling up */
 (() => {
-  const nav = document.querySelector("nav"); let last = 0, raf = 0;
-  // while the bar resizes, keep the selected tab where it was on screen (and fully inside the bar), with the lens glued to it
-  const follow = () => {
-    const btn = nav.querySelector("button.active"); if (!btn) return;
-    const anchor = btn.offsetLeft + btn.offsetWidth / 2 - nav.scrollLeft, end = performance.now() + 600;
-    const step = () => {
-      const b = nav.querySelector("button.active");
-      if (b) {
-        let x = b.offsetLeft + b.offsetWidth / 2 - anchor;
-        x = Math.min(x, b.offsetLeft - 8);                                       // left edge stays visible
-        x = Math.max(x, b.offsetLeft + b.offsetWidth - nav.clientWidth + 8);     // right edge stays visible
-        nav.scrollLeft = Math.max(0, Math.min(x, nav.scrollWidth - nav.clientWidth));
-        placeLens(nav, b, true);
-      }
-      if (performance.now() < end) raf = requestAnimationFrame(step);
-    };
-    cancelAnimationFrame(raf); step();
-  };
+  const nav = document.querySelector("nav"); let acc = 0;
+
   document.querySelectorAll(".tab").forEach(t => t.addEventListener("scroll", () => {
-    const y = t.scrollTop, mini = nav.classList.contains("mini");
-    if (y > 60 && y > last + 4 && !mini) { nav.classList.add("mini"); follow(); }
-    else if ((y < last - 4 || y < 20) && mini) { nav.classList.remove("mini"); follow(); }
-    last = y;
+    if (!t.classList.contains("active")) return;
+    const y = t.scrollTop, d = y - (t._lastY || 0); t._lastY = y;
+    acc = (Math.sign(d) === Math.sign(acc) ? acc : 0) + d;                    // distance moved in one direction
+    if (y < 24) nav.classList.remove("mini");
+    else if (acc > 28 && y > 60) nav.classList.add("mini");
+    else if (acc < -28) nav.classList.remove("mini");
   }, { passive: true }));
   const init = () => { placeLens(nav, nav.querySelector("button.active"), true); placeLens($("dealerSeg"), $("dealerSeg").querySelector("button.on"), true); };
   addEventListener("resize", init); addEventListener("load", init); if (document.fonts) document.fonts.ready.then(init); setTimeout(init, 50);
@@ -3166,7 +3168,7 @@ async function startYear(to) {
   } catch (e) { alert(e.message); btn.textContent = was; }
   finally { btn.disabled = false; }
 }
-function setStatus() { $("fileStatus").textContent = `Connected · ${shownYear()} · ${Object.keys(DEALERS).map(k => DEALERS[k].name).join(", ")} + Payment Details`; }
+function setStatus() { $("fileStatus").textContent = `Connected · ${shownYear()}`; }
 
 /* ======================= connect + shortcuts dialogs ======================= */
 $("btnConnect").addEventListener("click", () => { $("gUrl").value = remote ? remote.url : ""; $("gKey").value = remote ? remote.key : ""; $("gNote").innerHTML = ""; $("dlgConnect").showModal(); });
