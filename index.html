@@ -446,6 +446,56 @@
   .btn.ghost { background:rgba(255,255,255,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border:0;
         box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.9), inset -1px -1px 1px rgba(11,110,99,.08), inset 0 0 0 .5px rgba(11,110,99,.12), 0 3px 10px rgba(11,110,99,.08); }
   @media (prefers-reduced-motion:reduce) { nav .lens, .seg .lens, nav, nav button { transition:none !important; } .tab.active { animation:none; } }
+  /* ---- Card Milestones, glass look ---- */
+  .ci { width:14px; height:14px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  details.chold { border:0; border-radius:22px; background:rgba(255,255,255,.62); -webkit-backdrop-filter:blur(14px) saturate(170%); backdrop-filter:blur(14px) saturate(170%);
+        box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.85), inset -1px -1px 1px rgba(255,255,255,.35), 0 8px 24px rgba(11,110,99,.10); overflow:hidden; }
+  details.chold > summary { display:grid !important; grid-template-columns:auto 1fr auto; align-items:center; column-gap:12px; row-gap:2px; padding:14px 14px; }
+  details.chold > summary::after { content:none !important; display:none; }
+  details.chold > summary .cav { grid-row:1 / span 2; width:42px; height:42px; border-radius:14px; display:grid; place-items:center; color:#fff; font-weight:800; font-size:15px; letter-spacing:.02em;
+        background:linear-gradient(135deg, #13a08f, #0b6e63); box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.45), 0 4px 12px rgba(11,110,99,.25); }
+  details.chold > summary h3 { grid-column:2; grid-row:1 !important; font-size:16.5px; }
+  details.chold > summary .csum { grid-column:2 !important; grid-row:2 !important; font-size:12.5px; color:#5b6866; }
+  details.chold > summary .cchev { grid-column:3; grid-row:1 / span 2; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; color:#0b6e63;
+        background:rgba(255,255,255,.7); box-shadow:inset 1px 1px 1px #fff, inset -1px -1px 1px rgba(11,110,99,.08), 0 2px 8px rgba(11,110,99,.12); transition:transform .45s var(--spring); }
+  details.chold > summary .cchev .ci { width:16px; height:16px; stroke-width:2.4; }
+  details.chold[open] > summary .cchev { transform:rotate(180deg); }
+  details.chold .cgrid { padding:2px 12px 14px; gap:12px; }
+  .ccard { --cc:#0b6e63; --g1:#13a08f; --g2:#0b6e63; border:0 !important; border-radius:20px; padding:15px 15px 13px;
+        background:radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--cc) 10%, transparent), transparent 60%), rgba(255,255,255,.78) !important;
+        box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.9), inset -1px -1px 1px rgba(255,255,255,.4), 0 6px 18px rgba(11,110,99,.09) !important; }
+  .ccard::before { content:none !important; }
+  .ccard.ontrack { --cc:#0b6e63; --g1:#2bb5a2; --g2:#0b6e63; }
+  .ccard.done { --cc:#2e7d32; --g1:#5cbf6a; --g2:#2e7d32; }
+  .ccard.nomile { --cc:#64748b; --g1:#94a3b8; --g2:#64748b; }
+  .ccard.behind { --cc:#a5604d; --g1:#d9a38c; --g2:#b06a57; }
+  .ccard.far { --cc:#7d3f35; --g1:#b06a57; --g2:#7d3f35; }
+  .cs-tag.warn { background:#f8ebe5 !important; color:#8a4a3c !important; }
+  .ccard .cname { font-size:15.5px; color:#13302b; }
+  .ccard .pill { display:inline-flex; align-items:center; gap:6px; padding:5px 11px 5px 9px; font-size:11.5px; color:var(--cc); background:color-mix(in srgb, var(--cc) 11%, rgba(255,255,255,.85));
+        box-shadow:inset 1px 1px 1px rgba(255,255,255,.9), inset 0 0 0 1px color-mix(in srgb, var(--cc) 18%, transparent); }
+  .ccard .pill i { width:7px; height:7px; border-radius:50%; background:linear-gradient(135deg, var(--g1), var(--g2)); box-shadow:0 0 0 3px color-mix(in srgb, var(--cc) 16%, transparent); }
+  .ccard .cspent { font-size:24px; color:#13302b; letter-spacing:-.01em; }
+  .ccard .cpct { font-size:16px; background:linear-gradient(90deg, var(--g2), var(--g1)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .cbar { height:10px; border-radius:999px; background:rgba(11,110,99,.09); box-shadow:inset 0 1px 2px rgba(11,110,99,.14), inset 0 -1px 0 rgba(255,255,255,.7); margin:4px 0 32px; }
+  .cbar .fill { border-radius:999px; background:linear-gradient(90deg, var(--g1), var(--g2)) !important; box-shadow:0 2px 8px color-mix(in srgb, var(--cc) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.35); min-width:10px; }
+  .cbar .tick { top:calc(100% + 3px); bottom:auto; width:0; height:0; margin-left:-6px; opacity:1; background:none !important; box-shadow:none;
+        border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:8px solid #13302b; border-radius:0; filter:drop-shadow(0 1px 1px rgba(255,255,255,.9)); }
+  .cbar .tick::after { content:none !important; }
+  .cbar .tick span { position:absolute; top:10px; left:0; transform:translateX(-50%); font-size:9.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#4d5e5a; white-space:nowrap; }
+  .cbar .tick.r span { transform:translateX(-85%); } .cbar .tick.l span { transform:translateX(-15%); }
+  .ccard .cgo { display:flex; align-items:flex-start; gap:6px; font-size:13.5px; color:#2b3a37; }
+  .ccard .cgo .ci { width:16px; height:16px; color:var(--cc); margin-top:1px; }
+  .ccard .cgo b { color:var(--cc); }
+  .ccard .cmeta { gap:6px; margin-top:10px; }
+  .ccard .chip { display:inline-flex; align-items:center; gap:5px; border:0; border-radius:999px; padding:4px 10px; font-size:11.5px; color:#3b4a47; background:rgba(255,255,255,.75);
+        box-shadow:inset 1px 1px 1px #fff, inset 0 0 0 1px rgba(11,110,99,.12); }
+  .ccard .chip .ci { width:13px; height:13px; color:#0b6e63; }
+  .ccard .chip.bad { color:#9f1239; } .ccard .chip.bad .ci { color:#9f1239; }
+  .ccard .cedit { display:inline-flex; align-items:center; gap:5px; }
+  .ccard .cedit .ci { width:13px; height:13px; }
+  nav { padding:5px 6px 6px; } nav.mini { padding:3px 4px 4px; }
+  nav .lens { box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.55), inset -1px -1px 1px rgba(255,255,255,.2), inset 0 0 12px rgba(255,255,255,.12), 0 1px 6px rgba(11,110,99,.28) !important; }
 </style>
 </head>
 <body>
@@ -1855,6 +1905,16 @@ function openCards() {
   if (!DASH.loadedAt || Date.now() - DASH.loadedAt > 5 * 60000) { if (!DASH.loading) { $("cardsBox").innerHTML = `<div class="empty">Reading your orders…</div>`; loadDash(); } }
   else renderCards();
 }
+const CI = {
+  cal: '<svg class="ci" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  clock: '<svg class="ci" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  bag: '<svg class="ci" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+  limit: '<svg class="ci" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>',
+  check: '<svg class="ci" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9.5"/></svg>',
+  warn: '<svg class="ci" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg>',
+  edit: '<svg class="ci" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  chev: '<svg class="ci" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg>'
+};
 function renderCards() {
   const box = $("cardsBox"); if (!box) return;
   const cards = (L.cards || []);
@@ -1874,7 +1934,7 @@ function renderCards() {
     const pct = c.mile > 0 ? spent / c.mile : 0, tpct = gone / total, need = Math.max(0, c.mile - spent);
     let cls = "nomile", pill = "No milestone";
     if (c.mile > 0) {
-      if (spent >= c.mile) { cls = "done"; pill = "Reached ✓"; }
+      if (spent >= c.mile) { cls = "done"; pill = "Reached"; }
       else if (pct >= tpct - 0.05) { cls = "ontrack"; pill = "On track"; }
       else if (pct >= tpct - 0.25) { cls = "behind"; pill = "Behind"; }
       else { cls = "far"; pill = "Far behind"; }
@@ -1886,20 +1946,20 @@ function renderCards() {
   const stillAll = items.reduce((t, x) => t + x.need, 0), soon = items.filter(x => x.c.mile > 0 && x.cls !== "done" && x.left <= 30);
   const card = x => {
     const c = x.c, months = Math.max(1, Math.ceil(x.left / 30.4));
-    const go = !c.mile ? `Spent ${inr(x.spent)} this card year.`
-      : x.cls === "done" ? `🎉 Milestone reached${x.spent > c.mile ? `, ${inr(x.spent - c.mile)} over` : ""}. Annual fee should be waived.`
-      : `<b>${inr(x.need)}</b> to go · about <b>${inr(x.need / months)}</b>/month for ${months} month${months === 1 ? "" : "s"}`;
+    const go = !c.mile ? `<span>Spent ${inr(x.spent)} this card year.</span>`
+      : x.cls === "done" ? `${CI.check}<span>Milestone reached${x.spent > c.mile ? `, ${inr(x.spent - c.mile)} over` : ""}. Annual fee should be waived.</span>`
+      : `<span><b>${inr(x.need)}</b> to go · about <b>${inr(x.need / months)}</b>/month for ${months} month${months === 1 ? "" : "s"}</span>`;
     return `<div class="ccard ${x.cls}">
-      <div class="ctop"><div><div class="cname">${esc(cardShort(c.name))}</div>${c.note ? `<div class="cnote">${esc(c.note)}</div>` : ""}</div><span class="pill">${x.pill}</span></div>
+      <div class="ctop"><div><div class="cname">${esc(cardShort(c.name))}</div>${c.note ? `<div class="cnote">${esc(c.note)}</div>` : ""}</div><span class="pill"><i></i>${x.pill}</span></div>
       <div class="cnums"><div><span class="cspent">${inr(x.spent)}</span> <span class="cof">${c.mile ? "of " + inr(c.mile) : ""}</span></div>${c.mile ? `<span class="cpct">${Math.floor(Math.min(x.pct, 9.99) * 100)}%</span>` : ""}</div>
-      ${c.mile ? `<div class="cbar"><div class="fill" style="width:${Math.min(100, x.pct * 100)}%"></div><div class="tick" style="left:calc(${Math.min(100, x.tpct * 100)}% - 1px)" title="Where you'd be with even spending"></div></div>` : ""}
+      ${c.mile ? `<div class="cbar"><div class="fill" style="width:${Math.min(100, x.pct * 100)}%"></div><div class="tick${x.tpct > .88 ? " r" : x.tpct < .12 ? " l" : ""}" style="left:${Math.min(100, x.tpct * 100)}%" title="Where you'd be today with even spending"><span>Today</span></div></div>` : ""}
       <div class="cgo">${go}</div>
       <div class="cmeta">
-        ${x.cy ? `<span class="chip">📅 ${dt(x.cy.start)} → ${dt(x.cy.end)}</span><span class="chip">⏳ ${x.left} day${x.left === 1 ? "" : "s"} left</span>` : `<span class="chip">Add a renewal date</span>`}
-        ${c.limit ? `<span class="chip">Limit ${inr(c.limit)}</span>` : ""}
-        <span class="chip">${x.n} order${x.n === 1 ? "" : "s"}</span>
-        ${!x.everUsed ? `<span class="chip" style="color:#c62828">No orders found with this name</span>` : ""}
-        <button class="cedit" data-cedit="${c.row}">Edit</button>
+        ${x.cy ? `<span class="chip">${CI.cal}${dt(x.cy.start)} – ${dt(x.cy.end)}</span><span class="chip">${CI.clock}${x.left} day${x.left === 1 ? "" : "s"} left</span>` : `<span class="chip">${CI.cal}Add a renewal date</span>`}
+        ${c.limit ? `<span class="chip">${CI.limit}Limit ${inr(c.limit)}</span>` : ""}
+        <span class="chip">${CI.bag}${x.n} order${x.n === 1 ? "" : "s"}</span>
+        ${!x.everUsed ? `<span class="chip bad">${CI.warn}No orders found with this name</span>` : ""}
+        <button class="cedit" data-cedit="${c.row}">${CI.edit}Edit</button>
       </div>
     </div>`;
   };
@@ -1913,7 +1973,7 @@ function renderCards() {
     const list = items.filter(x => x.c.holder === h); if (!list.length) continue;
     const reached = list.filter(x => x.cls === "done").length, togo = list.reduce((t, x) => t + x.need, 0);
     list.sort((a, b) => (a.cls === "done") - (b.cls === "done") || a.left - b.left);   // unreached first, nearest renewal first
-    html += `<details class="chold" data-holder="${esc(h)}" ${openH.includes(h) ? "open" : ""}><summary><h3>${esc(h)}</h3><span class="csum">${list.length} card${list.length === 1 ? "" : "s"} · ${reached} reached${togo ? ` · ${inr(togo)} to go` : ""}</span></summary><div class="cgrid">${list.map(card).join("")}</div></details>`;
+    html += `<details class="chold" data-holder="${esc(h)}" ${openH.includes(h) ? "open" : ""}><summary><span class="cav">${esc(h.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase())}</span><h3>${esc(h)}</h3><span class="cchev">${CI.chev}</span><span class="csum">${list.length} card${list.length === 1 ? "" : "s"} · ${reached} reached${togo ? ` · ${inr(togo)} to go` : ""}</span></summary><div class="cgrid">${list.map(card).join("")}</div></details>`;
   }
   box.innerHTML = html + `<p class="hint" style="margin-top:12px">Updated ${DASH.loadedAt.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.</p>`;
 }
@@ -2770,7 +2830,8 @@ function placeLens(box, btn, instant) {
   const moved = lens.dataset.at && lens.dataset.at !== (btn.dataset.tab || btn.dataset.dealer);
   if (instant) lens.style.transition = "none";
   lens.style.left = btn.offsetLeft + "px"; lens.style.width = btn.offsetWidth + "px";
-  lens.style.top = btn.offsetTop + "px"; lens.style.height = btn.offsetHeight + "px";
+  const r = btn.getBoundingClientRect(), br = box.getBoundingClientRect();
+  lens.style.top = (r.top - br.top - box.clientTop) + "px"; lens.style.height = r.height + "px";
   lens.dataset.at = btn.dataset.tab || btn.dataset.dealer;
   if (instant) { void lens.offsetWidth; lens.style.transition = ""; }
   else if (moved && lens.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -2784,7 +2845,7 @@ $("dealerSeg").addEventListener("click", e => {
   dealer = k; lsSet("dealer", k); renderDealerSeg(); resetOrderForm(); note("orderNote"); renderAll();
 });
 /* ---------- swipe left / right to change tabs (phones + laptop trackpads) ---------- */
-const APP_VERSION = "v14.12-8";
+const APP_VERSION = "v14.12-9";
 function goTab(dir) {
   const tabs = [...document.querySelectorAll("nav button")], i = tabs.findIndex(b => b.classList.contains("active"));
   const next = tabs[i + dir];
