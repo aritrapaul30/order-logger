@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b6e63">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Digital Den">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -425,15 +428,18 @@
   /* iOS 26 Safari tints its top strip from a fixed bar touching the top edge (theme-color is ignored there) */
   #topTint, #botTint { position:fixed; left:0; right:0; z-index:50; pointer-events:none;
         -webkit-mask-image:linear-gradient(transparent, transparent); mask-image:linear-gradient(transparent, transparent); }   /* invisible, but Safari still samples its colour */
+  header { background-image:linear-gradient(180deg, #0b6e63 0, #0b6e63 calc(env(safe-area-inset-top, 0px) + 4px), rgba(11,110,99,0) calc(env(safe-area-inset-top, 0px) + 34px)), var(--orn, none), linear-gradient(120deg, #0b6e63, #13a08f) !important;
+        background-repeat:no-repeat !important; background-size:100% 100%, 520px 520px, 100% 100% !important; background-position:0 0, calc(100% + 230px) 50%, 0 0 !important; }   /* top edge = exactly Safari's strip colour, so there is no seam */
   #topTint { top:0; height:calc(env(safe-area-inset-top, 0px) + 12px); background-color:#0b6e63; }
   #botTint { bottom:0; height:calc(env(safe-area-inset-bottom, 0px) + 12px); background-color:#e6f4f1; }
   html { background-color:#0b6e63; } body { background-color:#e6f4f1; }
   nav { display:block !important; overflow:visible !important; padding:0 !important; gap:0 !important; }
   nav.mini { padding:0 !important; }
-  .navin { position:relative; display:flex; gap:2px; padding:5px 6px 6px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain;
+  .navin { position:relative; display:flex; gap:2px; padding:5px 7px 6px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain;
         border-radius:30px; -webkit-mask-image:-webkit-radial-gradient(white, black); mask-image:radial-gradient(white, black); }   /* clips the lens to the capsule, also in Safari */
   .navin::-webkit-scrollbar { display:none; }
   nav .lens { will-change:auto !important; transform:none; -webkit-backface-visibility:visible; backface-visibility:visible; }
+  nav .lens, .seg .lens { transition:none !important; }   /* moved by placeLens on one clock with the ribbon scroll */
   @keyframes inFromR { from { transform:translateX(38%); opacity:0; } to { transform:none; opacity:1; } }
   @keyframes inFromL { from { transform:translateX(-38%); opacity:0; } to { transform:none; opacity:1; } }
   @keyframes outToL { to { transform:translateX(-26%); opacity:0; } }
@@ -2846,18 +2852,29 @@ function renderDealerSeg() {
   placeLens(seg, seg.querySelector("button.on"));
 }
 /* glass lens that slides and squishes like Apple's Liquid Glass */
-function placeLens(box, btn, instant) {
+function placeLens(box, btn, instant, ms) {
   if (!box || !btn) return;
   let lens = box.querySelector(":scope > .lens");
   if (!lens) { lens = document.createElement("span"); lens.className = "lens"; box.prepend(lens); instant = true; }
   const moved = lens.dataset.at && lens.dataset.at !== (btn.dataset.tab || btn.dataset.dealer);
-  if (instant) lens.style.transition = "none";
-  lens.style.left = btn.offsetLeft + "px"; lens.style.width = btn.offsetWidth + "px";
   lens.style.top = btn.offsetTop + "px"; lens.style.height = btn.offsetHeight + "px";   // layout values: unaffected by the bar's shrink scale
   lens.dataset.at = btn.dataset.tab || btn.dataset.dealer;
-  if (instant) { void lens.offsetWidth; lens.style.transition = ""; }
-  else if (moved && lens.animate && !window.__tabNoAnim && !matchMedia("(prefers-reduced-motion: reduce)").matches)   // no squish after a swipe: the lens already travelled with the thumb
-    lens.animate([{ transform: "scale(1,1)" }, { transform: "scale(1.14,.84)", offset: .35 }, { transform: "scale(.97,1.04)", offset: .7 }, { transform: "scale(1,1)" }], { duration: 560, easing: "ease-out" });
+  // lens slide and ribbon scroll run on ONE clock, so the lens keeps its gap from the capsule edge the whole way
+  const strip = box.classList.contains("navin"), toL = btn.offsetLeft, toW = btn.offsetWidth, toS = strip ? navTarget(box, btn) : box.scrollLeft;
+  cancelAnimationFrame(lens._raf);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (instant || reduce) { lens.style.left = toL + "px"; lens.style.width = toW + "px"; if (strip && !instant) box.scrollLeft = toS; return; }
+  const fL = parseFloat(lens.style.left), fW = parseFloat(lens.style.width), fS = box.scrollLeft, dur = ms || 420, t0 = performance.now();
+  const from = { l: isNaN(fL) ? toL : fL, w: isNaN(fW) ? toW : fW };
+  const step = now => {
+    const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3);     // ease-out, no overshoot (frame time can be a little before t0)
+    lens.style.left = (from.l + (toL - from.l) * e) + "px"; lens.style.width = (from.w + (toW - from.w) * e) + "px";
+    if (strip) box.scrollLeft = fS + (toS - fS) * e;
+    if (k < 1) lens._raf = requestAnimationFrame(step);
+  };
+  lens._raf = requestAnimationFrame(step);
+  if (moved && lens.animate && !window.__tabNoAnim)   // gentle liquid squish (mostly vertical, so it never reaches the capsule edge); none after a swipe
+    lens.animate([{ transform: "scale(1,1)" }, { transform: "scale(1.03,.86)", offset: .35 }, { transform: "scale(.99,1.04)", offset: .7 }, { transform: "scale(1,1)" }], { duration: 520, easing: "ease-out" });
 }
 // the same rose-gold mandala as the shared pictures, behind the top banner
 (() => { try { const c = document.createElement("canvas"); c.width = c.height = 900; drawMandala(c.getContext("2d"), 450, 450);
@@ -2867,13 +2884,22 @@ $("dealerSeg").addEventListener("click", e => {
   dealer = k; lsSet("dealer", k); renderDealerSeg(); resetOrderForm(); note("orderNote"); renderAll();
 });
 /* ---------- swipe left / right to change tabs (phones + laptop trackpads) ---------- */
-const APP_VERSION = "v14.12-13";
+const APP_VERSION = "v14.12-14";
+/* scroll the tab ribbon so a tab is fully visible with a clear gap on both sides (it should look like it floats) */
+const NAV_GAP = 12;
+function navTarget(strip, b) {
+  const max = strip.scrollWidth - strip.clientWidth, cur = strip.scrollLeft;
+  let t = cur;
+  if (b.offsetLeft - NAV_GAP < cur) t = b.offsetLeft - NAV_GAP;
+  else if (b.offsetLeft + b.offsetWidth + NAV_GAP > cur + strip.clientWidth) t = b.offsetLeft + b.offsetWidth + NAV_GAP - strip.clientWidth;
+  return Math.max(0, Math.min(max, t));
+}
+function showNavBtn(b, smooth = true) { const strip = b.closest(".navin"); if (strip) strip.scrollTo({ left: navTarget(strip, b), behavior: smooth ? "smooth" : "auto" }); }
 function goTab(dir) {
   const tabs = [...document.querySelectorAll("nav button")], i = tabs.findIndex(b => b.classList.contains("active"));
   const next = tabs[i + dir];
   if (!next) return;
   next.click();
-  next.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
 }
 (() => {
   let x0 = null, y0 = null, x1 = 0, y1 = 0, t0 = 0;
@@ -2897,12 +2923,11 @@ function goTab(dir) {
     const cur = document.querySelector(".tab.active"), r = cur.getBoundingClientRect(), nbBtn = btns[i + dir] || null;
     const d = { cur, dir, W: r.width, curBtn: btns[i], nbBtn, nb: nbBtn ? $("tab-" + nbBtn.dataset.tab) : null, s0: navEl.scrollLeft, s1: navEl.scrollLeft };
     if (nbBtn) {   // ribbon scroll that shows the whole neighbouring tab (and keeps the current one in view where possible)
-      const max = navEl.scrollWidth - navEl.clientWidth, lo = nbBtn.offsetLeft + nbBtn.offsetWidth - navEl.clientWidth + 10, hi = nbBtn.offsetLeft - 10;
-      d.s1 = Math.max(0, Math.min(max, Math.min(hi, Math.max(lo, d.s0))));
+      d.s1 = navTarget(navEl, nbBtn);
     }
     if (d.nb) { d.nb.classList.add("peek"); Object.assign(d.nb.style, { top: r.top + "px", left: r.left + "px", width: r.width + "px", height: r.height + "px", transition: "none" }); }
     cur.style.transition = "none"; cur.style.animation = "none";
-    const l = lens(); if (l) l.style.transition = "none";
+    const l = lens(); if (l) cancelAnimationFrame(l._raf);
     return d;
   };
   const paint = (d, dx) => {
@@ -2919,16 +2944,14 @@ function goTab(dir) {
     const rest = done ? d.W - Math.abs(dx) : Math.abs(dx), ms = Math.round(Math.max(140, Math.min(260, rest / Math.max(Math.abs(v), 1.6))));
     const t = `transform ${ms}ms ${EASE}`;
     d.cur.style.transition = t; if (d.nb) d.nb.style.transition = t;
-    const l = lens(); if (l) l.style.transition = "";
+    const l = lens();
     if (done) {
       d.cur.style.transform = `translate3d(${d.dir > 0 ? -d.W : d.W}px,0,0)`; d.nb.style.transform = "translate3d(0,0,0)";
-      if (l) { l.style.left = d.nbBtn.offsetLeft + "px"; l.style.width = d.nbBtn.offsetWidth + "px"; }
-      navEl.scrollTo({ left: d.s1, behavior: "smooth" });
+      window.__tabNoAnim = true; placeLens(navEl, d.nbBtn, false, ms); window.__tabNoAnim = false;
       setTimeout(() => { reset(d); window.__tabNoAnim = true; d.nbBtn.click(); window.__tabNoAnim = false; }, ms + 15);
     } else {
       d.cur.style.transform = "translate3d(0,0,0)"; if (d.nb) d.nb.style.transform = `translate3d(${d.dir > 0 ? d.W : -d.W}px,0,0)`;
-      if (l) placeLens(navEl, d.curBtn);
-      navEl.scrollTo({ left: d.s0, behavior: "smooth" });
+      window.__tabNoAnim = true; placeLens(navEl, d.curBtn, false, ms); window.__tabNoAnim = false;
       setTimeout(() => reset(d), ms + 15);
     }
   };
@@ -3172,8 +3195,7 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
   }
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + b.dataset.tab));
   document.querySelector("nav").classList.remove("mini");
-  placeLens(document.querySelector("nav .navin"), b);
-  b.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+  placeLens(document.querySelector("nav .navin"), b);   // also scrolls the ribbon, in step with the lens
 }));
 /* the glass tab bar shrinks while scrolling down and grows back when scrolling up */
 (() => {
